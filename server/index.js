@@ -30,9 +30,9 @@ app.patch('/api/orders/:id/logistics',(req,res)=>{
  const current=order.logisticsStatus==='not_started'?'awaiting_packaging':order.logisticsStatus==='label_created'?'labeled':(order.logisticsStatus||'awaiting_packaging');
  const transitions={awaiting_packaging:['packaging'],packaging:['awaiting_packaging','labeled'],labeled:['packaging','ready_to_dispatch'],ready_to_dispatch:['labeled','dispatched'],dispatched:['in_transit','exception'],in_transit:['delivered','exception'],delivered:[],exception:['awaiting_packaging','packaging','labeled','ready_to_dispatch']};
  if(next!==current&&!transitions[current]?.includes(next))return res.status(409).json({error:'Etapa logística inválida. Atualize a tela e siga a sequência de embalagem e despacho.',current});
- order.logisticsStatus=next;
  const linkedOS=serviceOrders.find(x=>x.id===order.serviceOrder);
  if(!linkedOS||linkedOS.stage!=='ready')return res.status(409).json({error:'A embalagem só pode começar depois que a produção for concluída.'});
+ order.logisticsStatus=next;
  linkedOS.packagingStatus=next;
  log('success','Etapa logística atualizada',order.id+' · '+next);res.json(order);
 });
