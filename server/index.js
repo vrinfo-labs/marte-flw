@@ -9,16 +9,35 @@ app.get('/api/dashboard',(_,res)=>{const active=orders.filter(o=>o.status!=='can
 app.get('/api/orders', (req,res)=>{let data=[...orders]; if(req.query.platform&&req.query.platform!=='all')data=data.filter(o=>o.platform===req.query.platform);if(req.query.q){const q=String(req.query.q).toLowerCase();data=data.filter(o=>[o.id,o.buyer,...o.items.map(i=>i.name)].join(' ').toLowerCase().includes(q));}res.json(data);});
 app.get('/api/orders/:id',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);o?res.json(o):res.status(404).json({error:'Pedido não encontrado'});});
 app.get('/api/products',(_,res)=>res.json(products));
+app.post('/api/products',(req,res)=>{
+ const body=req.body||{};
+ if(!body.sku||!body.name||!body.title)return res.status(400).json({error:'SKU, nome interno e título do anúncio são obrigatórios'});
+ if(products.some(p=>p.sku===body.sku))return res.status(409).json({error:'Já existe um produto com esse SKU'});
+ const product={...body,id:'PRD-'+String(Date.now()),reservedStock:Number(body.reservedStock||0),stock:Number(body.stock||0),price:Number(body.price||0)};
+ products.unshift(product);log('success','Produto cadastrado',product.sku+' · '+product.name);res.status(201).json(product);
+});
+app.put('/api/products/:id',(req,res)=>{
+ const index=products.findIndex(p=>p.id===req.params.id);if(index<0)return res.status(404).json({error:'Produto não encontrado'});
+ const body=req.body||{};if(!body.sku||!body.name||!body.title)return res.status(400).json({error:'SKU, nome interno e título do anúncio são obrigatórios'});
+ if(products.some((p,i)=>i!==index&&p.sku===body.sku))return res.status(409).json({error:'Já existe outro produto com esse SKU'});
+ products[index]={...products[index],...body,id:products[index].id};log('success','Produto atualizado',products[index].sku+' · '+products[index].name);res.json(products[index]);
+});
+app.patch('/api/orders/:id/logistics',(req,res)=>{
+ const order=orders.find(o=>o.id===req.params.id);if(!order)return res.status(404).json({error:'Pedido não encontrado'});
+ const allowed=['not_started','label_created','ready_to_dispatch','dispatched','in_transit','delivered','exception'];
+ if(!allowed.includes(req.body.logisticsStatus))return res.status(400).json({error:'Status logístico inválido'});
+ order.logisticsStatus=req.body.logisticsStatus;log('success','Controle logístico atualizado',order.id+' · '+order.logisticsStatus);res.json(order);
+});
 app.get('/api/service-orders',(_,res)=>res.json(serviceOrders));
 app.patch('/api/service-orders/:id',(req,res)=>{
  const os=serviceOrders.find(x=>x.id===req.params.id);
  if(!os)return res.status(404).json({error:'OS não encontrada'});
- const allowed=['waiting','production','ready','shipped'];
+ const allowed=['waiting','production','ready'];
  const next=req.body.stage;
  if(!allowed.includes(next))return res.status(400).json({error:'Etapa inválida'});
  if(!req.body.expectedStage)return res.status(400).json({error:'Etapa atual não informada. Atualize a tela e tente novamente.'});
  if(os.stage!==req.body.expectedStage)return res.status(409).json({error:'Esta ordem foi atualizada em outro lugar. Os dados foram recarregados; confira a etapa atual.' ,current:os});
- const transitions={waiting:['production'],production:['waiting','ready'],ready:['production','shipped'],shipped:['ready']};
+ const transitions={waiting:['production'],production:['waiting','ready'],ready:['production']};
  if(next!==os.stage&&!transitions[os.stage]?.includes(next))return res.status(409).json({error:'Mudança de etapa não permitida. Siga o fluxo de produção.',current:os});
  if(next===os.stage)return res.json(os);
  os.stage=next;
