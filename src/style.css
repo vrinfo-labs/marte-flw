@@ -488,3 +488,24 @@ footer{color:#9aa3ad}
   .os-form-modal .os-form-grid{gap:12px}
   .intel-panel-title h2{font-size:13px}
 }
+
+
+/* Typography system: sans-serif throughout the product */
+:root{
+  --font-ui:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  font-family:var(--font-ui);
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+html,body,#root,.app,.app *,.app *::before,.app *::after{
+  font-family:var(--font-ui)!important;
+}
+button,input,select,textarea{
+  font-family:var(--font-ui)!important;
+}
+h1,h2,h3,h4,h5,h6,p,label,small,strong,b,em,span,a,th,td{
+  font-family:var(--font-ui)!important;
+}
+code,pre,.os b{
+  font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace!important;
+}
