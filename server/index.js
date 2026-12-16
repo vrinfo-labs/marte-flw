@@ -24,9 +24,16 @@ app.put('/api/products/:id',(req,res)=>{
 });
 app.patch('/api/orders/:id/logistics',(req,res)=>{
  const order=orders.find(o=>o.id===req.params.id);if(!order)return res.status(404).json({error:'Pedido não encontrado'});
- const allowed=['not_started','awaiting_packaging','packaging','labeled','label_created','ready_to_dispatch','dispatched','in_transit','delivered','exception'];
- if(!allowed.includes(req.body.logisticsStatus))return res.status(400).json({error:'Status logístico inválido'});
- order.logisticsStatus=req.body.logisticsStatus;log('success','Controle logístico atualizado',order.id+' · '+order.logisticsStatus);res.json(order);
+ const allowed=['awaiting_packaging','packaging','labeled','ready_to_dispatch','dispatched','in_transit','delivered','exception'];
+ const next=req.body.logisticsStatus;
+ if(!allowed.includes(next))return res.status(400).json({error:'Status logístico inválido'});
+ const current=order.logisticsStatus==='not_started'?'awaiting_packaging':order.logisticsStatus==='label_created'?'labeled':(order.logisticsStatus||'awaiting_packaging');
+ const transitions={awaiting_packaging:['packaging'],packaging:['awaiting_packaging','labeled'],labeled:['packaging','ready_to_dispatch'],ready_to_dispatch:['labeled','dispatched'],dispatched:['in_transit','exception'],in_transit:['delivered','exception'],delivered:[],exception:['awaiting_packaging','packaging','labeled','ready_to_dispatch']};
+ if(next!==current&&!transitions[current]?.includes(next))return res.status(409).json({error:'Etapa logística inválida. Atualize a tela e siga a sequência de embalagem e despacho.',current});
+ order.logisticsStatus=next;
+ const linkedOS=serviceOrders.find(x=>x.id===order.serviceOrder);
+ if(linkedOS)linkedOS.packagingStatus=next;
+ log('success','Etapa logística atualizada',order.id+' · '+next);res.json(order);
 });
 app.get('/api/service-orders',(_,res)=>res.json(serviceOrders));
 app.patch('/api/service-orders/:id',(req,res)=>{
@@ -41,10 +48,16 @@ app.patch('/api/service-orders/:id',(req,res)=>{
  if(next!==os.stage&&!transitions[os.stage]?.includes(next))return res.status(409).json({error:'Mudança de etapa não permitida. Siga o fluxo de produção.',current:os});
  if(next===os.stage)return res.json(os);
  os.stage=next;
+ if(next==='ready'){
+  os.packagingStatus='awaiting_packaging';
+  const linkedOrder=orders.find(x=>x.id===os.orderId);
+  if(linkedOrder)linkedOrder.logisticsStatus='awaiting_packaging';
+ }
  log('success','Etapa da produção atualizada',`${os.id} · ${os.stage}`);
  res.json(os);
 });
-app.post('/api/orders/:id/create-os',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);if(!o)return res.status(404).json({error:'Pedido não encontrado'});if(o.serviceOrder)return res.status(409).json({error:'Este pedido já possui ordem de serviço',serviceOrder:o.serviceOrder});const item=o.items[0]||{};const body=req.body||{};const id=`OS-2026-${String(nextOS++).padStart(4,'0')}`;const os={id,orderId:o.id,platform:o.platform,product:body.productType||item.name||'Produto personalizado',sku:item.sku||'',qty:Number(body.qty||item.qty||1),buyer:o.buyer,due:body.due||'',stage:'waiting',art:body.art||'',size:body.size||'',productType:body.productType||'',supports:body.supports||'',color:body.color||'',priority:Boolean(body.priority),observations:body.observations||o.customerNote||'',references:body.references||'',notes:body.observations||o.customerNote||'',productionStatus:'waiting',packagingStatus:'awaiting_packaging'};serviceOrders.unshift(os);o.serviceOrder=id;o.logisticsStatus='awaiting_packaging';log('success','Ordem de serviço criada',`${id} · ${o.id}`);res.status(201).json(os);});
+app.post('/api/orders/:id/create-os',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);if(!o)return res.status(404).json({error:'Pedido não encontrado'});if(o.serviceOrder)return res.status(409).json({error:'Este pedido já possui ordem de serviço',serviceOrder:o.serviceOrder});const item=o.items[0]||{};const body=req.body||{};const id=`OS-2026-${String(nextOS++).padStart(4,'0')}`;const allItems=(o.items||[]).map(i=>({...i,qty:Number(i.qty||0),unitPrice:Number(i.unitPrice||0)}));
+ const os={id,orderId:o.id,platform:o.platform,product:body.productType||allItems.map(i=>i.name).filter(Boolean).join(' + ')||'Produto personalizado',sku:allItems.map(i=>i.sku).filter(Boolean).join(', '),items:allItems,qty:allItems.reduce((sum,i)=>sum+i.qty,0)||Number(body.qty||1),buyer:o.buyer,due:body.due||'',stage:'waiting',art:body.art||'',size:body.size||'',productType:body.productType||'',supports:body.supports||'',color:body.color||'',priority:Boolean(body.priority),observations:body.observations||o.customerNote||'',references:body.references||'',notes:body.observations||o.customerNote||'',productionStatus:'waiting',packagingStatus:'awaiting_packaging'};serviceOrders.unshift(os);o.serviceOrder=id;o.logisticsStatus='awaiting_packaging';log('success','Ordem de serviço criada',`${id} · ${o.id}`);res.status(201).json(os);});
 app.get('/api/integrations/mock/:platform',(req,res)=>{
  if(req.params.platform==='mercadolivre')return res.json(mockMercadoLivreFeed());
  if(req.params.platform==='shopee')return res.json(mockShopeeFeed());
