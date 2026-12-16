@@ -4,8 +4,9 @@ import {mockMercadoLivreFeed,mockShopeeFeed,mockShopeeOrderList,mockShopeeOrderD
 const app=express(); app.use(cors()); app.use(express.json());
 let nextOS=149;
 const log=(type,title,detail)=>events.unshift({id:Date.now(),at:new Date().toISOString(),type,title,detail});
+const isCancelled=status=>['cancelled','CANCELLED'].includes(String(status||''));
 app.get('/api/health',(_,res)=>res.json({ok:true,service:'marte-flow-api',mode:'mock'}));
-app.get('/api/dashboard',(_,res)=>{const active=orders.filter(o=>o.status!=='cancelled');res.json({metrics:{ordersToday:35,ordersMonth:1050,grossToday:active.filter(o=>o.createdAt.startsWith('2026-12-16')).reduce((s,o)=>s+o.total,0),pending:active.filter(o=>!o.serviceOrder).length,inProduction:serviceOrders.filter(o=>o.stage==='production').length,ready:serviceOrders.filter(o=>o.stage==='ready').length,stockAlerts:products.filter(p=>p.stock<=2).length},recent:orders.slice(0,5),events:events.slice(0,8)});});
+app.get('/api/dashboard',(_,res)=>{const active=orders.filter(o=>!isCancelled(o.status));res.json({metrics:{ordersToday:35,ordersMonth:1050,grossToday:active.filter(o=>o.createdAt.startsWith('2026-12-16')).reduce((s,o)=>s+o.total,0),pending:active.filter(o=>!o.serviceOrder).length,inProduction:serviceOrders.filter(o=>o.stage==='production').length,ready:serviceOrders.filter(o=>o.stage==='ready').length,stockAlerts:products.filter(p=>p.stock<=2).length},recent:orders.slice(0,5),events:events.slice(0,8)});});
 app.get('/api/orders', (req,res)=>{let data=[...orders]; if(req.query.platform&&req.query.platform!=='all')data=data.filter(o=>o.platform===req.query.platform);if(req.query.q){const q=String(req.query.q).toLowerCase();data=data.filter(o=>[o.id,o.buyer,...o.items.map(i=>i.name)].join(' ').toLowerCase().includes(q));}res.json(data);});
 app.get('/api/orders/:id',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);o?res.json(o):res.status(404).json({error:'Pedido não encontrado'});});
 app.get('/api/products',(_,res)=>res.json(products));
