@@ -33,6 +33,10 @@ app.get('/api/integrations/mock/:platform',(req,res)=>{
  if(req.params.platform==='shopee')return res.json(mockShopeeFeed());
  res.status(404).json({error:'Plataforma não suportada'});
 });
+app.get('/api/integrations/mock/mercadolivre/order/:id',(req,res)=>{
+ const order=mockMercadoLivreFeed().results.find(x=>String(x.id)===String(req.params.id));
+ return order?res.json(order):res.status(404).json({error:'Pedido não encontrado'});
+});
 app.get('/api/integrations/mock/shopee/order-detail',(req,res)=>{
  const orderSn=String(req.query.order_sn||'').split(',').filter(Boolean);
  if(!orderSn.length)return res.status(400).json({error:'Informe order_sn'});
