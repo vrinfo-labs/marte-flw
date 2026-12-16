@@ -22,8 +22,6 @@ app.patch('/api/service-orders/:id',(req,res)=>{
  if(next!==os.stage&&!transitions[os.stage]?.includes(next))return res.status(409).json({error:'Mudança de etapa não permitida. Siga o fluxo de produção.',current:os});
  if(next===os.stage)return res.json(os);
  os.stage=next;
- const order=orders.find(x=>x.id===os.orderId);
- if(order)order.operationStatus=next;
  log('success','Etapa da produção atualizada',`${os.id} · ${os.stage}`);
  res.json(os);
 });
