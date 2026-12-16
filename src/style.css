@@ -196,3 +196,11 @@ body{min-width:320px;overflow-x:hidden}
 .os-spec{display:grid;gap:4px;margin:8px 0;padding:9px;background:#f6f7f9;border-radius:7px;font-size:11px;color:#566174}
 .os-spec strong{color:#b45325}
 @media(max-width:650px){.os-form-modal{width:100%!important;max-width:none!important}.os-form-grid{grid-template-columns:1fr;gap:10px}.os-form-modal input:not([type=checkbox]),.os-form-modal textarea{font-size:16px}.os-form-actions{flex-direction:column-reverse}.os-form-actions button{width:100%;min-height:44px}}
+
+/* Consistent status and multi-item OS presentation */
+.os-source-items{display:grid;gap:5px;margin:10px 0;padding:10px 12px;background:#f6f7f9;border-radius:8px;color:#566174;font-size:12px}
+.os-spec span{line-height:1.4}
+.os-form-modal .os-priority input{width:18px;height:18px;accent-color:#ed6b35}
+.os-form-modal .os-form-actions button.secondary{background:#eef1f5!important;color:#475467!important;border-color:#eef1f5!important}
+.os-form-modal .os-form-actions button:not(.secondary){background:#ed6b35!important;color:#fff!important;border-color:#ed6b35!important}
+.os select,.table-wrap select{max-width:100%;min-height:38px}
