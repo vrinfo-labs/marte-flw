@@ -84,3 +84,35 @@ body{min-width:320px;overflow-x:hidden}
 .create-os-panel button,.linked-os button{margin-top:8px;background:#ed6b35;color:#fff;border:0;border-radius:8px;padding:12px 15px;font:700 12px 'DM Sans';cursor:pointer;min-height:42px}
 .create-os-panel button:disabled{opacity:.6}.linked-os>span{font-weight:800;color:#d85e2b;margin-top:7px}
 @media(max-width:650px){.table-action{min-height:36px;padding:7px 9px;font-size:11px}.create-os-panel,.linked-os{padding:13px}.create-os-panel button,.linked-os button{width:100%}}
+
+
+/* Service order creation is a first-class step in the order workflow */
+.pending-os-section{margin:0 0 16px}
+.pending-os-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px}
+.pending-os-heading h2{margin:0 0 5px;font-size:14px}
+.pending-os-heading p{margin:0;color:#8993a4;font-size:11px;line-height:1.45}
+.pending-os-heading>span{flex:none;background:#fff2e8;color:#b85b2a;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:700}
+.pending-os-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pending-os-card{min-width:0;padding:14px!important}
+.pending-os-top,.pending-os-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pending-os-top>small{color:#8993a4;font-size:10px}
+.pending-os-card>b{display:block;margin:11px 0 5px;font-size:12px;line-height:1.4}
+.pending-os-card>p{margin:0;color:#8993a4;font-size:10px}
+.pending-os-bottom{margin-top:13px;flex-wrap:wrap}
+.pending-os-bottom>strong{font-size:12px}
+.pending-os-bottom button{background:#ed6b35;color:#fff;border:0;border-radius:7px;padding:10px 12px;min-height:40px;font:700 11px 'DM Sans';cursor:pointer}
+.pending-os-bottom button:disabled{opacity:.6}
+.no-pending-os{background:#f1f8f3;border:1px solid #dceee2;border-radius:9px;padding:14px;color:#28734c;font-size:11px}
+@media(max-width:650px){
+ .pending-os-section{margin-bottom:14px}
+ .pending-os-heading{align-items:center}
+ .pending-os-heading h2{font-size:13px}
+ .pending-os-heading p{font-size:10px}
+ .pending-os-grid{grid-template-columns:1fr;gap:8px}
+ .pending-os-card{padding:13px!important}
+ .pending-os-card>b{font-size:13px}
+ .pending-os-card>p{font-size:11px}
+ .pending-os-bottom{align-items:stretch}
+ .pending-os-bottom>strong{align-self:center}
+ .pending-os-bottom button{width:100%;min-height:44px;font-size:12px}
+}
