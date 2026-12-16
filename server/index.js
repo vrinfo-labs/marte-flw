@@ -52,7 +52,9 @@ app.post('/api/integrations/sync/:platform',(req,res)=>{
    }
   }
  } else {
-  const listed=mockShopeeOrderList().response.order_list;\n  const details=mockShopeeOrderDetail(listed.map(x=>x.order_sn)).response.order_list;\n  for(const x of details){
+  const listed=mockShopeeOrderList().response.order_list;
+  const details=mockShopeeOrderDetail(listed.map(x=>x.order_sn)).response.order_list;
+  for(const x of details){
    const id=`SHP-${x.order_sn}`;
    if(!orders.some(o=>o.id===id)){
     const item=x.item_list[0];
