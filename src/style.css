@@ -549,7 +549,7 @@ code,pre,.os b{
   background:#fff8f4;color:#bd5b32;font:650 10px/1 Inter,sans-serif;
   white-space:nowrap;box-shadow:none;
 }
-.table-wrap .table-action:hover{background:#fced e6;background:#fceee7;border-color:#e7bda9}
+.table-wrap .table-action:hover{background:#fceee7;border-color:#e7bda9}
 .table-wrap .table-action:disabled{background:#f5f6f7;border-color:#e8ebee;color:#8b95a1}
 .table-wrap select{
   width:100%;max-width:270px;min-height:36px;padding:0 30px 0 11px;
@@ -570,12 +570,12 @@ code,pre,.os b{
 .table-wrap:has(th:nth-child(7)) th:nth-child(7){width:12%}
 
 /* Logistics: give the operational control enough room to remain legible */
-.table-wrap:has(th:nth-child(4)) table{min-width:720px}
-.table-wrap:has(th:nth-child(4)) th:nth-child(1){width:18%}
-.table-wrap:has(th:nth-child(4)) th:nth-child(2){width:24%}
-.table-wrap:has(th:nth-child(4)) th:nth-child(3){width:17%}
-.table-wrap:has(th:nth-child(4)) th:nth-child(4){width:41%;text-align:left}
-.table-wrap:has(th:nth-child(4)) td:nth-child(4){text-align:left}
+.table-wrap:has(th:nth-child(4)):not(:has(th:nth-child(5))) table{min-width:720px}
+.table-wrap:has(th:nth-child(4)):not(:has(th:nth-child(5))) th:nth-child(1){width:18%}
+.table-wrap:has(th:nth-child(4)):not(:has(th:nth-child(5))) th:nth-child(2){width:24%}
+.table-wrap:has(th:nth-child(4)):not(:has(th:nth-child(5))) th:nth-child(3){width:17%}
+.table-wrap:has(th:nth-child(4)):not(:has(th:nth-child(5))) th:nth-child(4){width:41%;text-align:left}
+.table-wrap:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(4){text-align:left}
 
 /* Catalog: align prices and quantities as a numeric ledger */
 .table-wrap:has(th:nth-child(8)) table{min-width:960px}
