@@ -1,6 +1,6 @@
 import express from 'express'; import cors from 'cors';
 import {products,orders,events,serviceOrders} from './data/store.js';
-import {mockMercadoLivreFeed,mockShopeeFeed} from './adapters.js';
+import {mockMercadoLivreFeed,mockShopeeFeed,mockShopeeOrderList,mockShopeeOrderDetail} from './adapters.js';
 const app=express(); app.use(cors()); app.use(express.json());
 let nextOS=149;
 const log=(type,title,detail)=>events.unshift({id:Date.now(),at:new Date().toISOString(),type,title,detail});
@@ -28,7 +28,16 @@ app.patch('/api/service-orders/:id',(req,res)=>{
  res.json(os);
 });
 app.post('/api/orders/:id/create-os',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);if(!o)return res.status(404).json({error:'Pedido não encontrado'});if(o.serviceOrder)return res.status(409).json({error:'Este pedido já possui ordem de serviço',serviceOrder:o.serviceOrder});const item=o.items[0];const id=`OS-2026-${String(nextOS++).padStart(4,'0')}`;const os={id,orderId:o.id,product:item.name,sku:item.sku,qty:item.qty,buyer:o.buyer,due:'2026-12-19',stage:'waiting',notes:o.customerNote||''};serviceOrders.unshift(os);o.serviceOrder=id;log('success','Ordem de serviço criada',`${id} · ${o.id}`);res.status(201).json(os);});
-app.get('/api/integrations/mock/:platform',(req,res)=>{if(req.params.platform==='mercadolivre')return res.json(mockMercadoLivreFeed());if(req.params.platform==='shopee')return res.json(mockShopeeFeed());res.status(404).json({error:'Plataforma não suportada'});});
+app.get('/api/integrations/mock/:platform',(req,res)=>{
+ if(req.params.platform==='mercadolivre')return res.json(mockMercadoLivreFeed());
+ if(req.params.platform==='shopee')return res.json(mockShopeeFeed());
+ res.status(404).json({error:'Plataforma não suportada'});
+});
+app.get('/api/integrations/mock/shopee/order-detail',(req,res)=>{
+ const orderSn=String(req.query.order_sn||'').split(',').filter(Boolean);
+ if(!orderSn.length)return res.status(400).json({error:'Informe order_sn'});
+ return res.json(mockShopeeOrderDetail(orderSn));
+});
 app.post('/api/integrations/sync/:platform',(req,res)=>{
  const platform=req.params.platform;
  if(!['mercadolivre','shopee'].includes(platform)) return res.status(404).json({error:'Plataforma não suportada'});
@@ -38,16 +47,16 @@ app.post('/api/integrations/sync/:platform',(req,res)=>{
    const id=`MLB-${x.id}`;
    if(!orders.some(o=>o.id===id)){
     const item=x.order_items[0];
-    const obj={id,externalId:String(x.id),platform,buyer:`${x.buyer.first_name} ${x.buyer.last_name}`,createdAt:x.date_created,status:x.status,shipping:'Mercado Envios',shippingStatus:x.shipping.status,total:x.total_amount,items:[{sku:item.item.id==='MLB-MOCK-01'?'MAR-DISPLAY-PERS':'MAR-DISP-A4',name:item.item.title,qty:item.quantity,unitPrice:item.unit_price}],customerNote:'Pedido importado pela simulação de API.',serviceOrder:null};
+    const obj={id,externalId:String(x.id),platform,buyer:[x.buyer?.first_name,x.buyer?.last_name].filter(Boolean).join(' ')||x.buyer?.nickname||'Comprador Mercado Livre',createdAt:x.date_created,status:x.status,shipping:'Mercado Envios',shippingStatus:'unknown',total:x.total_amount,items:x.order_items.map(i=>({sku:i.item.seller_sku||i.item.id,name:i.item.title,qty:i.quantity,unitPrice:i.unit_price})),customerNote:x.comments||'',serviceOrder:null,rawPayload:x};
     orders.unshift(obj); imported.push(id);
    }
   }
  } else {
-  for(const x of mockShopeeFeed().response.orders){
+  const listed=mockShopeeOrderList().response.order_list;\n  const details=mockShopeeOrderDetail(listed.map(x=>x.order_sn)).response.order_list;\n  for(const x of details){
    const id=`SHP-${x.order_sn}`;
    if(!orders.some(o=>o.id===id)){
     const item=x.item_list[0];
-    const obj={id,externalId:x.order_sn,platform,buyer:x.recipient_address.name,createdAt:new Date(x.create_time*1000).toISOString(),status:'paid',shipping:x.shipping_carrier,shippingStatus:x.order_status==='READY_TO_SHIP'?'ready_to_ship':'pending',total:x.total_amount,items:[{sku:item.model_sku,name:item.item_name,qty:item.model_quantity_purchased,unitPrice:item.model_discounted_price}],customerNote:'Pedido importado pela simulação de API.',serviceOrder:null};
+    const obj={id,externalId:x.order_sn,platform,buyer:x.recipient_address?.name||x.buyer_username||'Comprador Shopee',createdAt:new Date(x.create_time*1000).toISOString(),status:x.order_status,shipping:x.shipping_carrier||'Shopee',shippingStatus:x.order_status,total:x.total_amount,items:x.item_list.map(i=>({sku:i.model_sku||i.item_sku||String(i.item_id),name:i.item_name,qty:i.model_quantity_purchased,unitPrice:i.model_discounted_price})),customerNote:x.note||'',serviceOrder:null,rawPayload:x};
     orders.unshift(obj); imported.push(id);
    }
   }
