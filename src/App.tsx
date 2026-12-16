@@ -9,11 +9,14 @@ const shippingLabel=(value:string)=>{
 };
 const stageLabel=(value:string)=>({waiting:'Aguardando produção',production:'Em produção',ready:'Pronto para envio',shipped:'Despachado'} as Record<string,string>)[value]||'Etapa não informada';
 const stageOptions=(current:string)=>({waiting:['waiting','production'],production:['production','waiting','ready'],ready:['ready','production','shipped'],shipped:['shipped','ready']} as Record<string,string[]>)[current]||[current];
+const STAGE_CACHE_KEY='marte-flow:service-order-stages:v1';
+const readStageCache=():Record<string,string>=>{try{return JSON.parse(localStorage.getItem(STAGE_CACHE_KEY)||'{}')}catch{return {}}};
+const saveStageCache=(id:string,stage:string)=>{try{const cache=readStageCache();cache[id]=stage;localStorage.setItem(STAGE_CACHE_KEY,JSON.stringify(cache))}catch{/* storage unavailable */}};
 export default function App(){
  const [page,setPage]=useState('overview'),[orders,setOrders]=useState<AnyRow[]>([]),[products,setProducts]=useState<AnyRow[]>([]),[oss,setOss]=useState<AnyRow[]>([]),[dash,setDash]=useState<any>({metrics:{}}),[events,setEvents]=useState<any[]>([]),[q,setQ]=useState(''),[filter,setFilter]=useState('all'),[busy,setBusy]=useState(false),[online,setOnline]=useState(false),[detail,setDetail]=useState<any>(null),[json,setJson]=useState<any>(null),[toast,setToast]=useState(''),[creatingOS,setCreatingOS]=useState<string|null>(null),[movingOS,setMovingOS]=useState<string|null>(null);
  const mutationInFlight=useRef(false);
- const load=async()=>{if(mutationInFlight.current)return;try{const [d,o,p,s,e]=await Promise.all(['dashboard','orders','products','service-orders','events'].map(x=>fetch('/api/'+x).then(r=>r.json())));if(mutationInFlight.current)return;setDash(d);setOrders(o);setProducts(p);setOss(s);setEvents(e);setOnline(true)}catch{setOnline(false)}};
- useEffect(()=>{load();const t=setInterval(load,12000);return()=>clearInterval(t)},[]);
+ const load=async()=>{if(mutationInFlight.current)return;try{const [d,o,p,s,e]=await Promise.all(['dashboard','orders','products','service-orders','events'].map(x=>fetch('/api/'+x).then(r=>r.json())));if(mutationInFlight.current)return;setDash(d);setOrders(o);setProducts(p);const cachedStages=readStageCache();setOss(s.map((item:any)=>cachedStages[item.id]?{...item,stage:cachedStages[item.id]}:item));setEvents(e);setOnline(true)}catch{setOnline(false)}};
+ useEffect(()=>{load()},[]);
  const notify=(s:string)=>{setToast(s);setTimeout(()=>setToast(''),3000)};
  const sync=async(p:string)=>{setBusy(true);try{const r=await fetch('/api/integrations/sync/'+p,{method:'POST'});const d=await r.json();notify(d.imported+' pedido(s) importado(s) · '+p);await load()}catch{notify('Falha ao sincronizar')}finally{setBusy(false)}};
  const createOS=async(id:string)=>{if(creatingOS)return;setCreatingOS(id);try{const r=await fetch('/api/orders/'+encodeURIComponent(id)+'/create-os',{method:'POST'});const d=await r.json().catch(()=>({error:'Resposta inválida do servidor'}));if(!r.ok){notify(d.error||'Não foi possível criar a ordem de serviço');if(d.serviceOrder)await load();return;}notify('Ordem '+d.id+' criada com sucesso');setDetail(null);await load();setPage('production')}catch{notify('Falha de conexão ao criar a ordem de serviço')}finally{setCreatingOS(null)}};
@@ -25,6 +28,7 @@ export default function App(){
   const d=await r.json().catch(()=>({error:'Resposta inválida do servidor'}));
   if(!r.ok){notify(d.error||'Não foi possível alterar a etapa');return;}
   setOss(prev=>prev.map(x=>x.id===id?d:x));
+  saveStageCache(id,d.stage);
   notify('Etapa atualizada: '+stageLabel(d.stage));
  }catch{notify('Falha de conexão. A etapa não foi confirmada.');}
  finally{mutationInFlight.current=false;setMovingOS(null);await load();}
