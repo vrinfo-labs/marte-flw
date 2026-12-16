@@ -10,7 +10,23 @@ app.get('/api/orders', (req,res)=>{let data=[...orders]; if(req.query.platform&&
 app.get('/api/orders/:id',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);o?res.json(o):res.status(404).json({error:'Pedido não encontrado'});});
 app.get('/api/products',(_,res)=>res.json(products));
 app.get('/api/service-orders',(_,res)=>res.json(serviceOrders));
-app.patch('/api/service-orders/:id',(req,res)=>{const os=serviceOrders.find(x=>x.id===req.params.id);if(!os)return res.status(404).json({error:'OS não encontrada'});const allowed=['waiting','production','ready','shipped'];if(!allowed.includes(req.body.stage))return res.status(400).json({error:'Etapa inválida'});os.stage=req.body.stage;log('success','Ordem atualizada',`${os.id} · ${os.stage}`);res.json(os);});
+app.patch('/api/service-orders/:id',(req,res)=>{
+ const os=serviceOrders.find(x=>x.id===req.params.id);
+ if(!os)return res.status(404).json({error:'OS não encontrada'});
+ const allowed=['waiting','production','ready','shipped'];
+ const next=req.body.stage;
+ if(!allowed.includes(next))return res.status(400).json({error:'Etapa inválida'});
+ if(!req.body.expectedStage)return res.status(400).json({error:'Etapa atual não informada. Atualize a tela e tente novamente.'});
+ if(os.stage!==req.body.expectedStage)return res.status(409).json({error:'Esta ordem foi atualizada em outro lugar. Os dados foram recarregados; confira a etapa atual.' ,current:os});
+ const transitions={waiting:['production'],production:['waiting','ready'],ready:['production','shipped'],shipped:['ready']};
+ if(next!==os.stage&&!transitions[os.stage]?.includes(next))return res.status(409).json({error:'Mudança de etapa não permitida. Siga o fluxo de produção.',current:os});
+ if(next===os.stage)return res.json(os);
+ os.stage=next;
+ const order=orders.find(x=>x.id===os.orderId);
+ if(order)order.operationStatus=next;
+ log('success','Etapa da produção atualizada',`${os.id} · ${os.stage}`);
+ res.json(os);
+});
 app.post('/api/orders/:id/create-os',(req,res)=>{const o=orders.find(x=>x.id===req.params.id);if(!o)return res.status(404).json({error:'Pedido não encontrado'});if(o.serviceOrder)return res.status(409).json({error:'Este pedido já possui ordem de serviço',serviceOrder:o.serviceOrder});const item=o.items[0];const id=`OS-2026-${String(nextOS++).padStart(4,'0')}`;const os={id,orderId:o.id,product:item.name,sku:item.sku,qty:item.qty,buyer:o.buyer,due:'2026-12-19',stage:'waiting',notes:o.customerNote||''};serviceOrders.unshift(os);o.serviceOrder=id;log('success','Ordem de serviço criada',`${id} · ${o.id}`);res.status(201).json(os);});
 app.get('/api/integrations/mock/:platform',(req,res)=>{if(req.params.platform==='mercadolivre')return res.json(mockMercadoLivreFeed());if(req.params.platform==='shopee')return res.json(mockShopeeFeed());res.status(404).json({error:'Plataforma não suportada'});});
 app.post('/api/integrations/sync/:platform',(req,res)=>{
