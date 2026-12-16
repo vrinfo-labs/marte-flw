@@ -396,3 +396,95 @@ button:disabled{cursor:not-allowed}
   .toolbar input,.toolbar select{font-size:16px}
   .intel-heading h1{font-size:23px!important}
 }
+
+
+/* Product polish — clearer hierarchy, deliberate actions and calmer surfaces */
+:root{
+  --ink:#202a38;
+  --muted:#778291;
+  --line:#e7eaee;
+  --canvas:#f6f7f8;
+  --accent:#df6b3b;
+  --accent-dark:#c95a2d;
+}
+::selection{background:#f5d8ca;color:#4a2b1f}
+button{font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid #df6b3b35;outline-offset:2px
+}
+.content h1{font-size:29px;line-height:1.16;letter-spacing:-1.05px}
+.content>p{font-size:13px;line-height:1.65;color:#7b8491}
+.content h2{letter-spacing:-.25px}
+.metrics article,.columns>article,.table-wrap,.product-editor,.intel-kpis article{
+  box-shadow:0 1px 2px #18253608,0 5px 18px #18253604;
+  transition:border-color .16s,box-shadow .16s,transform .16s
+}
+.metrics article:hover,.pending-os-card:hover,.os:hover{
+  border-color:#d9dfe6;box-shadow:0 5px 18px #1825360c
+}
+.metrics article{position:relative;overflow:hidden}
+.metrics article small{display:block;line-height:1.35}
+.metrics article b{font-variant-numeric:tabular-nums}
+.toolbar input,.toolbar select,.product-editor input,.product-editor textarea,
+.os-form-modal input:not([type=checkbox]),.os-form-modal textarea,.os select,.table-wrap select{
+  transition:border-color .15s,box-shadow .15s,background .15s
+}
+.toolbar input:focus,.toolbar select:focus,.product-editor input:focus,
+.product-editor textarea:focus,.os-form-modal input:focus,.os-form-modal textarea:focus,
+.os select:focus,.table-wrap select:focus{
+  outline:0;border-color:#df956f;box-shadow:0 0 0 3px #df6b3b18
+}
+.actions button,.pending-os-bottom button,.create-os-panel button,.linked-os button,
+.product-editor-head button,.product-editor>button,.os-form-actions button:not(.secondary){
+  box-shadow:0 1px 2px #a943201c;transition:background .15s,transform .15s,box-shadow .15s
+}
+.actions button:hover,.pending-os-bottom button:hover,.create-os-panel button:hover,
+.linked-os button:hover,.product-editor-head button:hover,.product-editor>button:hover,
+.os-form-actions button:not(.secondary):hover{
+  transform:translateY(-1px);box-shadow:0 4px 12px #a9432020
+}
+.table-wrap{overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%}
+thead th{position:sticky;top:0;z-index:1}
+tbody tr{transition:background .12s}
+tbody tr td:first-child{font-weight:650;color:#303b4a}
+tbody tr:last-child td{border-bottom:0}
+.row{border-bottom:1px solid #f0f2f4;cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:#fafbfc}
+.os{transition:border-color .15s,box-shadow .15s}
+.os strong{display:block;margin:5px 0}
+.os-spec{line-height:1.55}
+.os select,.table-wrap select{background-color:#fff;cursor:pointer}
+.product-editor{border-radius:12px!important}
+.product-editor-head h2{letter-spacing:-.35px}
+.product-editor label,.os-form-modal label{line-height:1.4}
+.product-editor input,.product-editor textarea,.os-form-modal input:not([type=checkbox]),.os-form-modal textarea{
+  border-color:#dfe3e8;border-radius:8px
+}
+.product-editor h3{margin-top:23px;padding-bottom:10px}
+.modal{overflow-y:auto}
+.modal h2{font-size:19px;letter-spacing:-.45px}
+.modal .close{border-radius:7px}
+.intel-panel{background:#f3f5f6}
+.intel-panel-title{min-height:54px}
+.insight-card{background:#fff}
+.insight-card h3{font-size:13px;letter-spacing:-.15px}
+.insight-card>p{font-size:11px;line-height:1.6}
+.insight-action span{font-size:11px}
+footer{color:#9aa3ad}
+@media(min-width:1200px){
+  .content{padding-top:38px}
+  .metrics{gap:14px}
+  .metrics article{padding:20px 21px}
+  .columns{gap:16px}
+}
+@media(max-width:650px){
+  .content h1{font-size:24px;letter-spacing:-.7px}
+  .metrics article{border-radius:9px}
+  .pending-os-grid{grid-template-columns:1fr}
+  .pending-os-bottom{align-items:stretch}
+  .pending-os-bottom button{flex:1}
+  .os-form-modal .os-form-grid{gap:12px}
+  .intel-panel-title h2{font-size:13px}
+}
