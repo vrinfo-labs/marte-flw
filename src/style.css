@@ -211,3 +211,38 @@ body{min-width:320px;overflow-x:hidden}
 @media(max-width:650px){.intel-heading{align-items:flex-start;flex-direction:column}.intel-refresh{width:100%;justify-content:center;min-height:42px}.intel-meta{flex-direction:column}.intel-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.intel-kpis article{padding:13px}.intel-kpis b{font-size:22px}.intel-columns{grid-template-columns:1fr}.intel-panel:last-child{grid-column:auto}.intel-panel{padding:10px}}
 
 .insight-go{margin-top:9px;padding:7px 0 0;border:0;border-top:1px solid #edf0f4;background:transparent;color:#dc6c39;font:700 10px 'DM Sans';text-align:left;cursor:pointer}.insight-go:hover{text-decoration:underline}
+
+/* Mobile bottom navigation: prevent labels from colliding and reserve content space */
+@media(max-width:650px){
+  .sidebar{
+    position:fixed!important;
+    top:auto!important;right:0!important;bottom:0!important;left:0!important;
+    width:100%!important;height:auto!important;min-height:68px!important;
+    box-sizing:border-box;
+    display:flex!important;flex-direction:row!important;align-items:stretch!important;
+    justify-content:flex-start!important;gap:3px!important;
+    overflow-x:auto;overflow-y:hidden;
+    padding:7px max(8px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))!important;
+    background:#111b30!important;border-top:1px solid #29354a;
+    z-index:100!important;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .sidebar::-webkit-scrollbar{display:none}
+  .sidebar button,.sidebar button.active{
+    flex:0 0 48px!important;width:48px!important;min-width:48px!important;
+    min-height:52px!important;height:52px!important;
+    display:flex!important;flex-direction:column!important;
+    justify-content:center!important;align-items:center!important;
+    gap:4px!important;padding:5px 2px!important;
+    border-radius:9px!important;white-space:normal!important;
+    overflow:hidden;font-size:0!important;line-height:1.1!important;
+  }
+  .sidebar button.active{
+    flex-basis:92px!important;width:92px!important;min-width:92px!important;
+    font-size:9px!important;font-weight:600!important;
+  }
+  .sidebar button svg{display:block!important;width:20px!important;height:20px!important;flex:none!important}
+  main,.main{padding-bottom:calc(92px + env(safe-area-inset-bottom))!important}
+  .content{padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+  .toast{bottom:calc(82px + env(safe-area-inset-bottom))!important;z-index:110}
+}
