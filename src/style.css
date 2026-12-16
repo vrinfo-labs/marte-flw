@@ -152,3 +152,18 @@ body{min-width:320px;overflow-x:hidden}
     line-height:1;
   }
 }
+
+/* Clear operational status and readable shipping labels */
+.shipping-label{display:inline-flex;align-items:center;max-width:190px;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:700;line-height:1.3;white-space:normal}
+.shipping-pending{background:#fff5df;color:#956313}
+.shipping-label_created{background:#edf1ff;color:#435b9b}
+.shipping-ready_to_ship,.shipping-ready{background:#e8f3ff;color:#24639b}
+.shipping-in_production{background:#fff0e7;color:#b65b2a}
+.shipping-shipped,.shipping-delivered{background:#e7f6ed;color:#23734b}
+.shipping-cancelled{background:#fdecec;color:#a33e3e}
+.shipping-unknown{background:#f0f2f5;color:#667085}
+.saving-status{display:block;margin-top:7px;color:#7d8797;font-size:10px}
+.os select:disabled{opacity:.65;cursor:wait}
+.detail-shipping{padding:9px 11px;background:#f5f7fa;border-radius:8px}
+.detail-shipping b{color:#35445d}
+@media(max-width:650px){.shipping-label{font-size:11px;max-width:160px}.saving-status{font-size:11px}}
