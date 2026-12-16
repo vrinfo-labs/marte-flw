@@ -32,7 +32,8 @@ app.patch('/api/orders/:id/logistics',(req,res)=>{
  if(next!==current&&!transitions[current]?.includes(next))return res.status(409).json({error:'Etapa logística inválida. Atualize a tela e siga a sequência de embalagem e despacho.',current});
  order.logisticsStatus=next;
  const linkedOS=serviceOrders.find(x=>x.id===order.serviceOrder);
- if(linkedOS)linkedOS.packagingStatus=next;
+ if(!linkedOS||linkedOS.stage!=='ready')return res.status(409).json({error:'A embalagem só pode começar depois que a produção for concluída.'});
+ linkedOS.packagingStatus=next;
  log('success','Etapa logística atualizada',order.id+' · '+next);res.json(order);
 });
 app.get('/api/service-orders',(_,res)=>res.json(serviceOrders));
@@ -44,7 +45,7 @@ app.patch('/api/service-orders/:id',(req,res)=>{
  if(!allowed.includes(next))return res.status(400).json({error:'Etapa inválida'});
  if(!req.body.expectedStage)return res.status(400).json({error:'Etapa atual não informada. Atualize a tela e tente novamente.'});
  if(os.stage!==req.body.expectedStage)return res.status(409).json({error:'Esta ordem foi atualizada em outro lugar. Os dados foram recarregados; confira a etapa atual.' ,current:os});
- const transitions={waiting:['production'],production:['waiting','ready'],ready:['production']};
+ const transitions={waiting:['production'],production:['waiting','ready'],ready:[]};
  if(next!==os.stage&&!transitions[os.stage]?.includes(next))return res.status(409).json({error:'Mudança de etapa não permitida. Siga o fluxo de produção.',current:os});
  if(next===os.stage)return res.json(os);
  os.stage=next;
